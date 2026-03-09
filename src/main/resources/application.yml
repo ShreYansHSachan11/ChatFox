@@ -1,0 +1,130 @@
+# Default profile configuration
+spring:
+  application:
+    name: redis-chat-application
+  profiles:
+    active: dev
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+      shutdown-timeout: 100ms
+
+# Logging configuration
+logging:
+  level:
+    com.chatapp: INFO
+    org.springframework.data.redis: DEBUG
+
+---
+# Development profile
+spring:
+  config:
+    activate:
+      on-profile: dev
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+
+logging:
+  level:
+    com.chatapp: DEBUG
+    org.springframework.data.redis: DEBUG
+
+# Redis persistence configuration (optional - requires Redis server configuration)
+# To enable persistence, configure your Redis server with:
+# RDB (Redis Database Backup):
+#   save 900 1      # Save after 900 seconds if at least 1 key changed
+#   save 300 10     # Save after 300 seconds if at least 10 keys changed
+#   save 60 10000   # Save after 60 seconds if at least 10000 keys changed
+#   dbfilename dump.rdb
+#   dir /var/lib/redis
+#
+# AOF (Append Only File):
+#   appendonly yes
+#   appendfilename "appendonly.aof"
+#   appendfsync everysec  # Options: always, everysec, no
+#   dir /var/lib/redis
+
+---
+# Test profile
+spring:
+  config:
+    activate:
+      on-profile: test
+  redis:
+    host: localhost
+    port: 6370  # Different port for test embedded Redis
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+        max-wait: -1ms
+
+logging:
+  level:
+    com.chatapp: DEBUG
+    org.springframework.data.redis: DEBUG
+
+---
+# Production profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}  # Set via environment variable
+    timeout: 2000ms
+    ssl:
+      enabled: ${REDIS_SSL_ENABLED:false}
+    lettuce:
+      pool:
+        max-active: 20
+        max-idle: 10
+        min-idle: 5
+        max-wait: 2000ms
+      shutdown-timeout: 100ms
+
+logging:
+  level:
+    com.chatapp: INFO
+    org.springframework.data.redis: WARN
+
+# Production Redis persistence configuration (optional)
+# Configure your production Redis server with:
+# RDB (Redis Database Backup):
+#   save 900 1
+#   save 300 10
+#   save 60 10000
+#   dbfilename dump.rdb
+#   dir /var/lib/redis
+#   rdbcompression yes
+#   rdbchecksum yes
+#
+# AOF (Append Only File) - Recommended for production:
+#   appendonly yes
+#   appendfilename "appendonly.aof"
+#   appendfsync everysec
+#   no-appendfsync-on-rewrite no
+#   auto-aof-rewrite-percentage 100
+#   auto-aof-rewrite-min-size 64mb
+#   dir /var/lib/redis
+#
+# Both RDB and AOF can be enabled simultaneously for maximum durability

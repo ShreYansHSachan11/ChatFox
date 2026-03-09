@@ -1,0 +1,466 @@
+{
+  "info": {
+    "name": "Redis Chat Application",
+    "description": "Complete API collection for Redis Chat Application",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "roomId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Root - Get API Info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Get application information and available endpoints"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Create Chat Room",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Save roomId to environment variable",
+              "var jsonData = pm.response.json();",
+              "pm.collectionVariables.set(\"roomId\", jsonData.roomId);",
+              "",
+              "// Test assertions",
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response has roomId\", function () {",
+              "    pm.expect(jsonData.roomId).to.exist;",
+              "});",
+              "",
+              "pm.test(\"Room name matches\", function () {",
+              "    pm.expect(jsonData.roomName).to.eql(\"General\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomName\": \"General\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/chatapp/chatrooms",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "chatapp", "chatrooms"]
+        },
+        "description": "Create a new chat room with a unique name"
+      },
+      "response": [
+        {
+          "name": "Success Example",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomName\": \"General\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chatapp/chatrooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chatapp", "chatrooms"]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "body": "{\n  \"roomId\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"roomName\": \"General\",\n  \"createdAt\": \"2026-03-07T10:30:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "3. Join Chat Room",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Join successful\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.success).to.be.true;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participantName\": \"Alice\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/chatapp/chatrooms/{{roomId}}/join",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "chatapp", "chatrooms", "{{roomId}}", "join"]
+        },
+        "description": "Join an existing chat room as a participant"
+      },
+      "response": [
+        {
+          "name": "Success Example",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participantName\": \"Alice\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chatapp/chatrooms/{{roomId}}/join",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chatapp", "chatrooms", "{{roomId}}", "join"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "body": "{\n  \"roomId\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"participantName\": \"Alice\",\n  \"success\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. Send Message",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Message published\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.published).to.be.true;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participant\": \"Alice\",\n  \"message\": \"Hello, everyone!\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/chatapp/chatrooms/{{roomId}}/messages",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "chatapp", "chatrooms", "{{roomId}}", "messages"]
+        },
+        "description": "Send a message to a chat room"
+      },
+      "response": [
+        {
+          "name": "Success Example",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participant\": \"Alice\",\n  \"message\": \"Hello, everyone!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chatapp/chatrooms/{{roomId}}/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chatapp", "chatrooms", "{{roomId}}", "messages"]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "body": "{\n  \"roomId\": \"550e8400-e29b-41d4-a716-446655440000\",\n  \"message\": {\n    \"participant\": \"Alice\",\n    \"message\": \"Hello, everyone!\",\n    \"timestamp\": \"2026-03-07T10:31:00Z\"\n  },\n  \"published\": true\n}"
+        }
+      ]
+    },
+    {
+      "name": "5. Get Message History",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is array\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/chatapp/chatrooms/{{roomId}}/messages?limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "chatapp", "chatrooms", "{{roomId}}", "messages"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "10",
+              "description": "Number of messages to retrieve (default: 10)"
+            }
+          ]
+        },
+        "description": "Retrieve message history from a chat room"
+      },
+      "response": [
+        {
+          "name": "Success Example",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chatapp/chatrooms/{{roomId}}/messages?limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chatapp", "chatrooms", "{{roomId}}", "messages"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "body": "[\n  {\n    \"participant\": \"Alice\",\n    \"message\": \"Hello, everyone!\",\n    \"timestamp\": \"2026-03-07T10:31:00Z\"\n  },\n  {\n    \"participant\": \"Bob\",\n    \"message\": \"Hi Alice!\",\n    \"timestamp\": \"2026-03-07T10:32:00Z\"\n  }\n]"
+        }
+      ]
+    },
+    {
+      "name": "6. Delete Chat Room",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 204\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/chatapp/chatrooms/{{roomId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "chatapp", "chatrooms", "{{roomId}}"]
+        },
+        "description": "Delete a chat room and all associated data"
+      },
+      "response": [
+        {
+          "name": "Success Example",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/chatapp/chatrooms/{{roomId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chatapp", "chatrooms", "{{roomId}}"]
+            }
+          },
+          "status": "No Content",
+          "code": 204,
+          "_postman_previewlanguage": "plain",
+          "header": [],
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Error: Non-existent Room",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Error message exists\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.exist;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"participant\": \"Alice\",\n  \"message\": \"This should fail\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/chatapp/chatrooms/00000000-0000-0000-0000-000000000000/messages",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "chatapp", "chatrooms", "00000000-0000-0000-0000-000000000000", "messages"]
+        },
+        "description": "Test error handling for non-existent room"
+      },
+      "response": [
+        {
+          "name": "Error Example",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"participant\": \"Alice\",\n  \"message\": \"This should fail\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chatapp/chatrooms/00000000-0000-0000-0000-000000000000/messages",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chatapp", "chatrooms", "00000000-0000-0000-0000-000000000000", "messages"]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "body": "{\n  \"timestamp\": \"2026-03-07T13:12:21.688800600Z\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"Chat room with ID '00000000-0000-0000-0000-000000000000' does not exist\",\n  \"path\": \"/api/chatapp/chatrooms/00000000-0000-0000-0000-000000000000/messages\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Error: Duplicate Room Name",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 409\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "",
+              "pm.test(\"Error indicates conflict\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.error).to.eql(\"Conflict\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomName\": \"General\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/chatapp/chatrooms",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "chatapp", "chatrooms"]
+        },
+        "description": "Test error handling for duplicate room name (run after creating 'General' room)"
+      },
+      "response": [
+        {
+          "name": "Error Example",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomName\": \"General\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/chatapp/chatrooms",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "chatapp", "chatrooms"]
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [],
+          "body": "{\n  \"timestamp\": \"2026-03-07T13:15:00.000000000Z\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Chat room with name 'General' already exists\",\n  \"path\": \"/api/chatapp/chatrooms\"\n}"
+        }
+      ]
+    }
+  ]
+}
